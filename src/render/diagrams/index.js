@@ -28,6 +28,7 @@ import * as tokens from "./tokens.js";
 import * as nn from "./nn.js";
 import * as tensors from "./tensors.js";
 import * as trellis from "./trellis.js";
+import * as warp from "./warp.js";
 
 /**
  * @typedef {{
@@ -39,7 +40,7 @@ import * as trellis from "./trellis.js";
 
 /** Fence name -> module. Insertion order is the order the docs list them in. */
 export const DIAGRAMS = /** @type {Record<string, DiagramModule>} */ ({
-  tree, graph, structure, lanes, pipeline, layers, er, sortnet, topology, sankey, tokens, nn, tensors, trellis,
+  tree, graph, structure, lanes, pipeline, layers, er, sortnet, topology, sankey, tokens, nn, tensors, trellis, warp,
 });
 
 export { DIAGRAM_FENCES } from "./names.js";

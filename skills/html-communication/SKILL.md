@@ -266,6 +266,7 @@ Mermaid does not render here. Pick the fence by what you are drawing:
 | Fully connected network, autoencoder | `nn` |
 | Tensor shapes through a CNN | `tensors` |
 | HMM / Viterbi lattice | `trellis` |
+| GPU threads in warps and blocks, branch divergence | `warp` |
 | Transformer or ResNet block, unrolled RNN | `graph` with `groups`, `fill`, `rank` |
 | Confusion matrix, ROC/PR, loss curves, embedding clusters | `chart` (section 3 and below) |
 
@@ -290,7 +291,7 @@ and span labels up to 40 characters, tag names and tags 24. `nn` 2 to 12
 layers of up to 1e6 neurons (over 12 collapse round an ellipsis), 64 dropout
 pairs, input and output labels 24 characters, names 40. `tensors` 12 stages,
 dims 1 to 1e6, ops and labels 24 characters. `trellis` 2 to 8 states, 16
-observations, labels 16 characters. `chart heatmap` 40 rows and cols; `chart
+observations, labels 16 characters. `warp` 4096 threads, blocks up to 1024, warps of 4 to 64, 64 warps drawn, 8 paths, path labels 40 characters. `chart heatmap` 40 rows and cols; `chart
 lines` points and `chart scatter` series up to 1000 points each (2000 in a
 scatter), 8 refs, 32 marks, 300 labelled points with labels up to 60 characters;
 a linear axis spans or reaches at least 1e-300. `views` 2 to 6, tab labels 40
@@ -520,6 +521,22 @@ sized on a log scale; `op` labels the arrow into a stage, `label` sits under
 it. `trellis` puts `states` down the side and `obs` across the top; `scores`
 (states x obs) print in the nodes, `path` (one state index per column) draws
 the best path, `transitions: "path"` drops the faint all-pairs edges.
+
+### warp
+
+````markdown
+```warp
+{"title":"if (i < n), n = 101, <<<2, 64>>>","threads":128,"blockSize":64,"paths":[{"label":"i < n: runs the body","tone":"good","threads":[[0,100]]}]}
+```
+````
+
+`warp` draws one row per warp, always `warpSize` (default 32) cells scaled to the
+page, grouped under `block k` headers when `blockSize` (default `threads`) splits
+the launch. Each `paths` entry colours its global thread indices (`[from, to]`
+inclusive ranges or single indices); a lane in no path is hatched as `idle`
+(rename it with `idle`), and a block that is not a multiple of the warp size ends
+in a partial warp with dashed empty lanes. Rows tag themselves `uniform`, or
+`diverged` with the number of paths run in turn or idle lanes, outlined in amber.
 
 ## 7 · Need a formula
 
