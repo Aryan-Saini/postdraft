@@ -1,0 +1,10 @@
+{
+  "apiVersion": 1,
+  "id": "postdraft-diagrams",
+  "name": "Postdraft diagrams",
+  "version": "0.1.0",
+  "minAppVersion": "0.8.0",
+  "description": "Exact, instant diagrams and charts from JSON fences (trees, graphs, process lanes, sorting networks, topologies, warps, token rows, trellises, charts), drawn by postdraft's renderer.",
+  "main": "main.js",
+  "backend": "backend.cjs"
+}
