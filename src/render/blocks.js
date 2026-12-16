@@ -25,6 +25,7 @@ import { MEDIA_SCRIPT, withFailPanels } from "./media.js";
 import { FILES_SCRIPT, renderFiles } from "./files.js";
 import { QUESTIONS_SCRIPT, renderQuestion } from "./questions.js";
 import { fileSymbol } from "./filetypes.js";
+import { TABLES_SCRIPT, enhanceTable } from "./tables.js";
 
 /** @typedef {import("./ir.js").Block} Block */
 /** @typedef {import("./ir.js").Doc} Doc */
@@ -36,15 +37,16 @@ import { fileSymbol } from "./filetypes.js";
  * failure panel needs the media script and its icons, `slides` that a
  * slideshow needs the slides script and the chevrons, and `files` that a file
  * card needs the files script, with `fileIcons` the type glyphs its cards draw,
- * `controls` that a switchable chart needs the chart script, and `questions`
- * that a question needs the questions script.
+ * `controls` that a switchable chart needs the chart script, `questions`
+ * that a question needs the questions script, and `tables` that a sortable
+ * table needs the tables script.
  * @typedef {{ lightboxes: string[], zoomCount: number, heading: string, chips: boolean, media: boolean,
- *   slides: boolean, files: boolean, controls: boolean, questions: boolean, fileIcons: Set<string> }} Ctx */
+ *   slides: boolean, files: boolean, controls: boolean, questions: boolean, tables: boolean, fileIcons: Set<string> }} Ctx */
 
 /** @returns {Ctx} */
 const newCtx = () => ({
   lightboxes: [], zoomCount: 0, heading: "", chips: false, media: false, slides: false, files: false, controls: false,
-  questions: false, fileIcons: new Set(),
+  questions: false, tables: false, fileIcons: new Set(),
 });
 
 /* ------------------------------------------------------------------ document */
@@ -58,7 +60,8 @@ const newCtx = () => ({
  * script (end of the body): the copy script, plus the media script when there
  * are failure panels, the slides script when there is a slideshow, the files
  * script when there are file cards, the chart script when a chart has controls and the
- * questions script when there are questions. A document with none of them stays
+ * questions script when there are questions, and the tables script when a table
+ * sorts. A document with none of them stays
  * script-free. The sprite carries only the glyphs the document uses.
  *
  * @param {Doc} doc
@@ -96,7 +99,7 @@ export function renderBody(doc) {
 
   const wrap = `<div class="wrap"><main>\n${parts.filter(Boolean).join("\n")}\n</main></div>`;
   const code = blocks.filter((b) => b.type === "code" || b.type === "diff");
-  if (!code.length && !ctx.chips && !ctx.media && !ctx.slides && !ctx.files && !ctx.controls && !ctx.questions) return wrap;
+  if (!code.length && !ctx.chips && !ctx.media && !ctx.slides && !ctx.files && !ctx.controls && !ctx.questions && !ctx.tables) return wrap;
   const icons = code.map((b) => (b.type === "diff" ? "diff" : iconKey(b.lang)));
   if (code.length || ctx.media || ctx.files) icons.push("copy");
   if (ctx.chips || code.some((b) => b.file)) icons.push("file");
@@ -107,7 +110,7 @@ export function renderBody(doc) {
   const have = new Set(icons);
   const glyphs = [...ctx.fileIcons].filter((k) => !have.has(k)).map((k) => fileSymbol(k, `icon-${k}`)).join("");
   const script = [COPY_SCRIPT, ctx.media && MEDIA_SCRIPT, ctx.slides && SLIDES_SCRIPT, ctx.files && FILES_SCRIPT,
-    ctx.controls && CHART_SCRIPT, ctx.questions && QUESTIONS_SCRIPT]
+    ctx.controls && CHART_SCRIPT, ctx.questions && QUESTIONS_SCRIPT, ctx.tables && TABLES_SCRIPT]
     .filter(Boolean).join("\n");
   // A page whose only script is the chart one references no glyphs, so it gets no sprite.
   const sprite = icons.length || glyphs ? `${codeSprite(icons, glyphs)}\n` : "";
@@ -229,7 +232,7 @@ function isCompactDiagram(block) {
 function prose(block, ctx) {
   let html = renderInlineMath(block.html);
   html = fillMathBlocks(html);
-  html = wrapTables(html);
+  html = wrapTables(html, ctx);
   html = zoomFigures(html, ctx);
   html = fileChips(html, ctx);
   html = withFailPanels(html, ctx);
@@ -257,14 +260,23 @@ const WIDE_TABLE_COLS = 6;
  * which is what the renderer does. Six or more columns cannot fit the reading
  * column without squeezing cells to a word a line, so that wrapper is `wide`
  * and may grow past the column toward the viewport.
+ *
+ * A long enough table also sorts and filters (`tables.js`): it gets the
+ * `sortable` class, and its filter bar sits above the scroll wrapper inside a
+ * `tbl-sf` box so the bar never scrolls sideways with a wide table.
  */
-function wrapTables(html) {
+function wrapTables(html, ctx) {
   return html.replace(/<table>([\s\S]*?)<\/table>/g, (_, inner) => {
     const firstRow = /<tr>([\s\S]*?)<\/tr>/.exec(inner)?.[1] ?? "";
     const cols = (firstRow.match(/<t[hd][\s>]/g) ?? []).length;
-    const cls = cols >= 4 ? ' class="full"' : "";
     const wrap = cols >= WIDE_TABLE_COLS ? "tbl-wrap wide" : "tbl-wrap";
-    return `<div class="${wrap}"><table${cls}>${inner}</table></div>`;
+    const live = enhanceTable(inner);
+    const classes = [cols >= 4 && "full", live && "sortable"].filter(Boolean).join(" ");
+    const cls = classes ? ` class="${classes}"` : "";
+    const table = `<div class="${wrap}"><table${cls}>${live ? live.inner : inner}</table></div>`;
+    if (!live) return table;
+    ctx.tables = true;
+    return live.bar ? `<div class="tbl-sf">${live.bar}${table}</div>` : table;
   });
 }
 

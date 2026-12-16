@@ -167,6 +167,25 @@ td{color:var(--ink)}
 .t-good{color:var(--good)} .t-bad{color:#e66767} .t-warn{color:var(--warn)}
 .t-flat{color:var(--ink)}
 table.full{width:100%}
+/* Sortable tables (tables.js): headers are buttons once the script runs, and the
+   arrow follows aria-sort. The tbl-sf box is display:contents so the filter bar and
+   the table stay direct children of main and a wide table still breaks out. */
+.tbl-sf{display:contents}
+table.sortable th{cursor:pointer;user-select:none;white-space:nowrap}
+table.sortable th:hover{background:var(--surface-2)}
+table.sortable th:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+table.sortable th[aria-sort="none"]::after{content:"\\2195";margin-left:6px;font-size:12px;opacity:.45}
+table.sortable th[aria-sort="ascending"]::after{content:"\\25B2";margin-left:6px;font-size:10px}
+table.sortable th[aria-sort="descending"]::after{content:"\\25BC";margin-left:6px;font-size:10px}
+.tbl-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px;font-size:14.5px}
+.tbl-filter[hidden]{display:none}
+.tbl-filter .tf{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tbl-filter input,.tbl-filter select,.tbl-filter button{font:inherit;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:5px;padding:4px 8px}
+.tbl-filter input[type="number"]{width:84px}
+.tbl-filter .tf-q{width:180px}
+.tbl-filter button{cursor:pointer}
+.tbl-filter .tf-count{font-variant-numeric:tabular-nums}
 
 /* ---- figures & charts: centred title, note and caption below ---- */
 .fig{margin:0 0 28px;max-width:100%}
@@ -571,7 +590,8 @@ ol.footnotes a.fn-back:hover{color:var(--ink)}
   .wrap{max-width:none;padding:0}
   h1{font-size:24pt;margin-top:0}
   .contents,.code-tools,.cx-set,.cx-reset,.slides .arrow,.lightbox,.sprite,.fc-actions,.mf-actions,
-  button.copy,.q-foot{display:none!important}
+  button.copy,.q-foot,.tbl-filter{display:none!important}
+  table.sortable th::after{content:none!important}
   a{color:#0b4fb3}
   /* Dark-only fills: chips, pills and the done box take the light surface. */
   .chip,.fc-pill,.fence .pill{background:var(--surface-2)}
