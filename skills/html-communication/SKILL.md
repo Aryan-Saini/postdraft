@@ -620,6 +620,17 @@ colour and the prefix is stripped. Right-align numbers with `---:`.
 | Serve | 1,340 | bad:4.8% |
 ```
 
+**Sort and filter come free.** Any table with 4 or more body rows sorts when a
+reader clicks a header (ascending, descending, back to authored order). At 10
+or more rows it also gets a filter bar: a search box, a min and max box for
+each numeric column (`$2,200`, `13 min`, `45%`, `500-599` all read as numbers),
+and a pick list for each column with 2 to 8 distinct values. Dates like
+`Dec 20` or `2027-01-04` sort as dates, and a year-less column that runs from
+Oct-Dec into Jan-Mar is read across New Year. Nothing to author, and the table
+stays plain with scripts off. For a filter to be useful, write one fact per
+column (`Yes`/`No` for a pool, not a mixed "Has" column), and never hand-build
+a sortable table in an `html` fence.
+
 ````markdown
 ```timeline
 [{"when":"Aug 12","what":"Forked postplan","state":"done","note":"Vendored unmodified."},
